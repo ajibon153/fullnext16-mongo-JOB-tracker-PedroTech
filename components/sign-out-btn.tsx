@@ -1,6 +1,6 @@
 "use client";
 
-// import { signOut } from "@/lib/auth/auth-client";
+import { signOut } from "@/lib/auth/auth-client";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 import { useRouter } from "next/navigation";
 
@@ -10,14 +10,12 @@ export default function SignOutButton() {
   return (
     <DropdownMenuItem
       onClick={async () => {
-        console.log('sign out');
-        
-        // const result = await signOut();
-        // if (result.data) {
-        //   router.push("/sign-in");
-        // } else {
-        //   alert("Error signing out");
-        // }
+        const result = await signOut();
+        if (result.data) {
+          router.push("/sign-in");
+        } else {
+          alert("Error signing out");
+        }
       }}
     >
       Log Out

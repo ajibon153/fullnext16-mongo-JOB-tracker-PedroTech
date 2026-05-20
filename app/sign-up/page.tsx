@@ -39,9 +39,6 @@ export default function SignUp() {
         password,
       });
 
-      console.log('result',result);
-      
-
       if (result.error) {
         setError(result.error.message ?? "Failed to sign up");
       } else {

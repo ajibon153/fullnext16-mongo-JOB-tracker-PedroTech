@@ -1,8 +1,60 @@
-export default function Dashboard() {
+import { getSession } from "@/lib/auth/auth";
+import connectDB from "@/lib/db";
+import { Board } from "@/lib/models";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import KanbanBoard from "@/components/kanban-board-wrapper";
+import { initializeUserBoard } from "@/lib/init-user-board";
+
+// async function getBoard(userId: string) {
+//   await connectDB();
+
+//   const boardDoc = await Board.findOne({
+//     userId: userId,
+//     name: "Job Hunt",
+//   }).populate({
+//     path: "columns",
+//     populate: {
+//       path: "jobApplications",
+//     },
+//   });
+//   console.log('boardDoc', boardDoc);
+
+//   if (!boardDoc) return null;
+
+//   console.log('boardDoc.toObject()', boardDoc.toObject());
+//   return boardDoc.toObject();
+// }
+
+async function DashboardPage() {
+  const session = await getSession();
+  const board = await initializeUserBoard(session?.user.id ?? "");
+
+  if (!session?.user) {
+    redirect("/sign-in");
+  }
+
+  console.log('board',board);
+  
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4">
-      <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
-      <p className="mt-2 text-gray-600">Welcome to your dashboard!</p>
+    <div className="min-h-screen bg-white">
+      <div className="container mx-auto p-6">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-black">Job Hunt</h1>
+          <p className="text-gray-600">Track your job applications</p>
+        </div>
+        Kabnban
+        <KanbanBoard board={board} userId={session.user.id} />
+      </div>
     </div>
+  );
+}
+
+export default async function Dashboard() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <DashboardPage />
+    </Suspense>
   );
 }

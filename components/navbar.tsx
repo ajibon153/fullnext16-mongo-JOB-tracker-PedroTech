@@ -3,6 +3,7 @@
 import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
+import { getSession, signOut } from "@/lib/auth/auth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,11 +13,10 @@ import {
 } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import SignOutButton from "./sign-out-btn";
-// import { useSession } from "@/lib/auth/auth-client";
-// import { getSession, signOut } from "@/lib/auth/auth";
+import { useSession } from "@/lib/auth/auth-client";
 
 export default function Navbar() {
-//   const { data: session } = useSession();
+  const { data: session } = useSession();
   return (
     <nav className="border-b border-gray-200 bg-white">
       <div className="container mx-auto flex h-16 items-center px-4 justify-between">
@@ -28,7 +28,7 @@ export default function Navbar() {
           Job Tracker
         </Link>
         <div className="flex items-center gap-4">
-          {/* {session?.user ? (
+          {session?.user ? (
             <>
               <Link href="/dashboard">
                 <Button
@@ -40,7 +40,7 @@ export default function Navbar() {
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger>
-                  <Button
+                  <div
                     variant="ghost"
                     className="relative h-8 w-8 rounded-full"
                   >
@@ -49,7 +49,7 @@ export default function Navbar() {
                         {session.user.name[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                  </Button>
+                  </div>
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent className="w-56" align="end">
@@ -68,7 +68,7 @@ export default function Navbar() {
               </DropdownMenu>
             </>
           ) : (
-            <> */}
+            <>
               <Link href="/sign-in">
                 <Button
                   variant="ghost"
@@ -82,8 +82,8 @@ export default function Navbar() {
                   Start for free
                 </Button>
               </Link>
-            {/* </>
-          )} */}
+            </>
+          )}
         </div>
       </div>
     </nav>
