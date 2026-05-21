@@ -21,8 +21,17 @@ interface CreateColumnDialogProps {
   onColumnCreated?: () => void;
 }
 
+const COLOR_PRESETS = [
+  { name: "Cyan", value: "bg-cyan-500", hex: "#06b6d4" },
+  { name: "Purple", value: "bg-purple-500", hex: "#a855f7" },
+  { name: "Green", value: "bg-green-500", hex: "#22c55e" },
+  { name: "Yellow", value: "bg-yellow-500", hex: "#eab308" },
+  { name: "Red", value: "bg-red-500", hex: "#ef4444" },
+];
+
 const INITIAL_FORM_DATA = {
   name: "",
+  color: "bg-cyan-500",
 };
 
 export default function CreateColumnDialog({
@@ -44,6 +53,7 @@ export default function CreateColumnDialog({
       const result = await createColumn({
         boardId,
         name: formData.name.trim(),
+        color: formData.color,
       });
 
       if (!result.error) {
@@ -91,6 +101,25 @@ export default function CreateColumnDialog({
               }
               autoFocus
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Color</Label>
+            <div className="flex gap-3">
+              {COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  title={preset.name}
+                  onClick={() => setFormData({ ...formData, color: preset.value })}
+                  className={`w-8 h-8 rounded-full ${preset.value} transition-all ${
+                    formData.color === preset.value
+                      ? "ring-2 ring-offset-2 ring-primary scale-110"
+                      : "hover:scale-110 opacity-80 hover:opacity-100"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           <DialogFooter>

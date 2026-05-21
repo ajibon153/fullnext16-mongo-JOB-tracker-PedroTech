@@ -93,7 +93,7 @@ export async function initializeUserBoard(userId: string) {
                 }))
             }
 
-            console.log('getAllData',getAllData);
+            // console.log('getAllData',getAllData);
             
 
             return getAllData

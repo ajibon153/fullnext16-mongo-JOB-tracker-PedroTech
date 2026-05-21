@@ -214,8 +214,8 @@ export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
     { color: "bg-red-500", iconName: "XCircle" },
   ], []);
 
-  function getColumnConfig(index: number): ColConfig {
-    return columnConfigs[index % columnConfigs.length];
+  function getColumnConfig(index: number, color?: string): ColConfig {
+    return { color: color || columnConfigs[index % columnConfigs.length].color, iconName: "Calendar" };
   }
 
   return (
@@ -223,7 +223,7 @@ export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
       <div className="space-y-4">
         <div className="flex gap-4 overflow-x-auto pb-4">
           {sortedColumns.map((col, key) => {
-            const config = getColumnConfig(key);
+            const config = getColumnConfig(key, col.color);
             return (
               <DroppableColumn key={key} column={col} config={config} boardId={board._id} sortedColumns={sortedColumns} />
             );

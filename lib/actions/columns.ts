@@ -8,6 +8,7 @@ import { Board, Column } from "../models";
 interface CreateColumnData {
   boardId: string;
   name: string;
+  color?: string;
 }
 
 export async function createColumn(data: CreateColumnData) {
@@ -19,7 +20,7 @@ export async function createColumn(data: CreateColumnData) {
 
   await connectDB();
 
-  const { boardId, name } = data;
+  const { boardId, name, color } = data;
 
   if (!name || !boardId) {
     return { error: "Missing required fields" };
@@ -48,6 +49,7 @@ export async function createColumn(data: CreateColumnData) {
     boardId,
     order: newOrder,
     jobApplications: [],
+    color: color || "bg-cyan-500",
   });
 
   // Add column to board
@@ -65,6 +67,7 @@ export async function updateColumn(
   updates: {
     name?: string;
     order?: number;
+    color?: string;
   }
 ) {
   const session = await getSession();

@@ -18,6 +18,7 @@ export interface Column {
   name: string;
   order: number;
   jobApplications: JobApplication[];
+  color?: string;
 }
 
 export interface Board {

@@ -34,6 +34,10 @@ const ColumnSchema = new Schema<IColumn>(
         ref: "JobApplication",
       },
     ],
+    color: {
+      type: String,
+      default: "bg-cyan-500",
+    },
   },
   {
     timestamps: true,
