@@ -1,15 +1,7 @@
 "use client";
 
 import { Board, Column, JobApplication } from "@/lib/models/models.types";
-import {
-  Award,
-  CheckCircle2,
-  Mic,
-  MoreVertical,
-  Trash2,
-  XCircle,
-  Calendar,
-} from "lucide-react";
+import { Pencil, MoreVertical, Trash2, Calendar } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import {
   DropdownMenu,
@@ -19,12 +11,15 @@ import {
 } from "./ui/dropdown-menu";
 import CreateJobApplicationDialog from "./create-job-dialog";
 import CreateColumnDialog from "./create-column-dialog";
+import ColumnFormDialog from "./column-form-dialog";
 import JobApplicationCard from "./job-application-card";
+import { updateColumn, deleteColumn } from "@/lib/actions/columns";
 import { useBoard } from "@/lib/hooks/useBoards";
 import { closestCorners, DndContext, DragEndEvent, DragOverlay, DragStartEvent, PointerSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState, useMemo } from "react";
+// import { revalidatePath } from "next/cache";
 
 interface ColConfig {
   color: string;
@@ -38,10 +33,6 @@ interface KanbanBoardProps {
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   Calendar: <Calendar className="h-4 w-4" />,
-  CheckCircle2: <CheckCircle2 className="h-4 w-4" />,
-  Mic: <Mic className="h-4 w-4" />,
-  Award: null,
-  XCircle: <XCircle className="h-4 w-4" />,
 };
 
 function getIcon(iconName: string): React.ReactNode {
@@ -53,12 +44,15 @@ function DroppableColumn({
   config,
   boardId,
   sortedColumns,
+  refreshBoard,
 }: {
   column: Column;
   config: ColConfig;
   boardId: string;
   sortedColumns: Column[];
+  refreshBoard: () => void;
 }) {
+  const [editOpen, setEditOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
     id: column._id,
     data: { type: "column", columnId: column._id },
@@ -68,7 +62,7 @@ function DroppableColumn({
   console.log('sortedJobs',sortedJobs);
   
   return (
-    <Card className="min-w-[300px] shrink-0 shadow-md p-0">
+    <Card className="w-[300px] shrink-0 shadow-md p-0">
       <CardHeader className={`${config.color} text-white rounded-t-lg pb-3 pt-3`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -82,12 +76,34 @@ function DroppableColumn({
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-destructive">
+              <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit Column
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={async () => {
+                  if (!confirm(`Delete column "${column.name}"?`)) return;
+                  await deleteColumn(column._id);
+                  refreshBoard();
+                }}
+              >
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete Column
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <ColumnFormDialog
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            mode="edit"
+            defaultValues={{ name: column.name, color: column.color || "bg-cyan-500" }}
+            onSubmit={async ({ name, color }) => {
+              const result = await updateColumn(column._id, { name: name.trim(), color });
+              if (result.error) throw new Error(result.error);
+              refreshBoard();
+            }}
+          />
         </div>
       </CardHeader>
 
@@ -97,16 +113,16 @@ function DroppableColumn({
       >
         <SortableContext items={sortedJobs.map((job) => job._id)} strategy={verticalListSortingStrategy}>
           {sortedJobs.map((job, key) => (
-            <SortableJobCard key={key} job={{ ...job, columnId: job.columnId || column._id }} columns={sortedColumns} />
+            <SortableJobCard key={key} job={{ ...job, columnId: job.columnId || column._id }} columns={sortedColumns} refreshBoard={refreshBoard} />
           ))}
         </SortableContext>
-        <CreateJobApplicationDialog columnId={column._id} boardId={boardId} />
+        <CreateJobApplicationDialog columnId={column._id} boardId={boardId} onJobCreated={refreshBoard} />
       </CardContent>
     </Card>
   );
 }
 
-function SortableJobCard({ job, columns }: { job: JobApplication; columns: Column[] }) {
+function SortableJobCard({ job, columns, refreshBoard }: { job: JobApplication; columns: Column[]; refreshBoard?: () => void }) {
   const { attributes, listeners, transform, transition, isDragging, setNodeRef } = useSortable({
     id: job._id,
     data: { type: "job", job },
@@ -119,14 +135,14 @@ function SortableJobCard({ job, columns }: { job: JobApplication; columns: Colum
   };
   return (
     <div ref={setNodeRef} style={style}>
-      <JobApplicationCard job={job} columns={columns} dragHandleProps={{ ...attributes, ...listeners }} />
+      <JobApplicationCard job={job} columns={columns} dragHandleProps={{ ...attributes, ...listeners }} refreshBoard={refreshBoard} />
     </div>
   );
 }
 
 export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { columns, moveJob } = useBoard(board);
+  const { columns, moveJob, refreshBoard } = useBoard(board);
 
   const sortedColumns = columns?.sort((a, b) => a.order - b.order) || [];
 
@@ -225,10 +241,10 @@ export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
           {sortedColumns.map((col, key) => {
             const config = getColumnConfig(key, col.color);
             return (
-              <DroppableColumn key={key} column={col} config={config} boardId={board._id} sortedColumns={sortedColumns} />
+              <DroppableColumn key={key} column={col} config={config} boardId={board._id} sortedColumns={sortedColumns} refreshBoard={refreshBoard} />
             );
           })}
-          {board && <CreateColumnDialog boardId={board._id} />}
+          {board && <CreateColumnDialog boardId={board._id} onColumnCreated={refreshBoard} />}
         </div>
       </div>
       <DragOverlay>
