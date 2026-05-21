@@ -6,26 +6,6 @@ import { Suspense } from "react";
 import KanbanBoard from "@/components/kanban-board-wrapper";
 import { initializeUserBoard } from "@/lib/init-user-board";
 
-// async function getBoard(userId: string) {
-//   await connectDB();
-
-//   const boardDoc = await Board.findOne({
-//     userId: userId,
-//     name: "Job Hunt",
-//   }).populate({
-//     path: "columns",
-//     populate: {
-//       path: "jobApplications",
-//     },
-//   });
-//   console.log('boardDoc', boardDoc);
-
-//   if (!boardDoc) return null;
-
-//   console.log('boardDoc.toObject()', boardDoc.toObject());
-//   return boardDoc.toObject();
-// }
-
 async function DashboardPage() {
   const session = await getSession();
   const board = await initializeUserBoard(session?.user.id ?? "");
@@ -34,7 +14,7 @@ async function DashboardPage() {
     redirect("/sign-in");
   }
 
-  console.log('board',board);
+  console.log('====== board',board);
   
 
   return (
@@ -44,7 +24,6 @@ async function DashboardPage() {
           <h1 className="text-3xl font-bold text-black">Job Hunt</h1>
           <p className="text-gray-600">Track your job applications</p>
         </div>
-        Kabnban
         <KanbanBoard board={board} userId={session.user.id} />
       </div>
     </div>
