@@ -2,7 +2,7 @@ import connectDB from "../lib/db";
 import "@/lib/models";
 import { Board, Column, JobApplication } from "@/lib/models";
 
-const USER_ID = "6929e34361b6f083d154859d";
+const USER_ID = "69a80054369d857bba7333ca";
 
 const SAMPLE_JOBS = [
   // Wish List
