@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+// import { revalidatePath } from "next/cache";
 import { getSession } from "../auth/auth";
 import connectDB from "../db";
 import { Board, Column, JobApplication } from "../models";
@@ -90,7 +90,7 @@ export async function createJobApplication(data: JobApplicationData) {
     $push: { jobApplications: jobApplication._id },
   });
 
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { data: JSON.parse(JSON.stringify(jobApplication)) };
 }
@@ -230,7 +230,7 @@ export async function updateJobApplication(
     new: true,
   });
 
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { data: JSON.parse(JSON.stringify(updated)) };
 }
@@ -257,7 +257,7 @@ export async function deleteJobApplication(id: string) {
   });
 
   await JobApplication.deleteOne({ _id: id });
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { success: true };
 }

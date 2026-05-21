@@ -30,12 +30,14 @@ interface JobApplicationCardProps {
   job: JobApplication;
   columns: Column[];
   dragHandleProps?: React.HTMLAttributes<HTMLElement>;
+  refreshBoard?: () => void;
 }
 
 export default function JobApplicationCard({
   job,
   columns,
   dragHandleProps,
+  refreshBoard,
 }: JobApplicationCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -63,6 +65,7 @@ export default function JobApplicationCard({
 
       if (!result.error) {
         setIsEditing(false);
+        refreshBoard?.();
       }
     } catch (err) {
       console.error("Failed to move job application: ", err);
@@ -73,11 +76,11 @@ export default function JobApplicationCard({
     try {
       const result = await deleteJobApplication(job._id);
 
-      if (result.error) {
-        console.error("Failed to delete job application:", result.error);
+      if (!result.error) {
+        refreshBoard?.();
       }
     } catch (err) {
-      console.error("Failed to move job application: ", err);
+      console.error("Failed to delete job application: ", err);
     }
   }
 

@@ -20,6 +20,7 @@ import { createJobApplication } from "@/lib/actions/job-applications";
 interface CreateJobApplicationDialogProps {
   columnId: string;
   boardId: string;
+  onJobCreated?: () => void;
 }
 
 const INITIAL_FORM_DATA = {
@@ -36,6 +37,7 @@ const INITIAL_FORM_DATA = {
 export default function CreateJobApplicationDialog({
   columnId,
   boardId,
+  onJobCreated,
 }: CreateJobApplicationDialogProps) {
   const [open, setOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
@@ -57,6 +59,7 @@ export default function CreateJobApplicationDialog({
       if (!result.error) {
         setFormData(INITIAL_FORM_DATA);
         setOpen(false);
+        onJobCreated?.();
       } else {
         console.error("Failed to create job: ", result.error);
       }

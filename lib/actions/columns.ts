@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+// import { revalidatePath } from "next/cache";
 import { getSession } from "../auth/auth";
 import connectDB from "../db";
 import { Board, Column } from "../models";
@@ -57,7 +57,7 @@ export async function createColumn(data: CreateColumnData) {
     $push: { columns: column._id },
   });
 
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { data: JSON.parse(JSON.stringify(column)) };
 }
@@ -94,7 +94,7 @@ export async function updateColumn(
 
   const updated = await Column.findByIdAndUpdate(id, updates, { new: true });
 
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { data: JSON.parse(JSON.stringify(updated)) };
 }
@@ -130,7 +130,7 @@ export async function deleteColumn(id: string) {
   // Delete column
   await Column.deleteOne({ _id: id });
 
-  revalidatePath("/dashboard");
+  // revalidatePath("/dashboard");
 
   return { success: true };
 }

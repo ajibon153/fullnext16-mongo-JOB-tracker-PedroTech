@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Board, Column, JobApplication } from "../models/models.types";
 import { updateJobApplication } from "../actions/job-applications";
 import { createColumn as createColumnAction } from "../actions/columns";
@@ -8,6 +9,11 @@ import { createColumn as createColumnAction } from "../actions/columns";
 export function useBoard(initialBoard?: Board | null) {
   const [columns, setColumns] = useState<Column[]>(initialBoard?.columns || []);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  async function refreshBoard() {
+    router.refresh();
+  }
 
   async function addColumn(name: string) {
     if (!board?._id) return { error: "No board selected" };
@@ -112,5 +118,5 @@ export function useBoard(initialBoard?: Board | null) {
     }
   }
 
-  return { columns, error, moveJob, addColumn };
+  return { columns, error, moveJob, addColumn, refreshBoard };
 }
