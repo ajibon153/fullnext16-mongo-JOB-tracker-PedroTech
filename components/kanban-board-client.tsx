@@ -65,6 +65,8 @@ function DroppableColumn({
   });
 
   const sortedJobs = column.jobApplications?.sort((a, b) => a.order - b.order) || [];
+  console.log('sortedJobs',sortedJobs);
+  
   return (
     <Card className="min-w-[300px] shrink-0 shadow-md p-0">
       <CardHeader className={`${config.color} text-white rounded-t-lg pb-3 pt-3`}>
