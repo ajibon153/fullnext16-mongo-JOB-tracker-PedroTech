@@ -16,11 +16,12 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import React, { useState } from "react";
 import { createJobApplication } from "@/lib/actions/job-applications";
+import { Column } from "@/lib/models/models.types";
 
 interface CreateJobApplicationDialogProps {
   columnId: string;
   boardId: string;
-  onJobCreated?: () => void;
+  setColumns: React.Dispatch<React.SetStateAction<Column[]>>;
 }
 
 const INITIAL_FORM_DATA = {
@@ -37,7 +38,7 @@ const INITIAL_FORM_DATA = {
 export default function CreateJobApplicationDialog({
   columnId,
   boardId,
-  onJobCreated,
+  setColumns,
 }: CreateJobApplicationDialogProps) {
   const [open, setOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
@@ -59,7 +60,19 @@ export default function CreateJobApplicationDialog({
       if (!result.error) {
         setFormData(INITIAL_FORM_DATA);
         setOpen(false);
-        onJobCreated?.();
+        setColumns((prev) =>
+          prev.map((col) =>
+            col._id === columnId
+              ? {
+                  ...col,
+                  jobApplications: [
+                    ...(col.jobApplications || []),
+                    result.data,
+                  ],
+                }
+              : col
+          )
+        );
       } else {
         console.error("Failed to create job: ", result.error);
       }

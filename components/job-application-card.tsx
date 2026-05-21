@@ -30,14 +30,14 @@ interface JobApplicationCardProps {
   job: JobApplication;
   columns: Column[];
   dragHandleProps?: React.HTMLAttributes<HTMLElement>;
-  refreshBoard?: () => void;
+  setColumns?: React.Dispatch<React.SetStateAction<Column[]>>;
 }
 
 export default function JobApplicationCard({
   job,
   columns,
   dragHandleProps,
-  refreshBoard,
+  setColumns,
 }: JobApplicationCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -65,7 +65,14 @@ export default function JobApplicationCard({
 
       if (!result.error) {
         setIsEditing(false);
-        refreshBoard?.();
+        setColumns?.((prev) =>
+          prev.map((col) => ({
+            ...col,
+            jobApplications: col.jobApplications.map((j) =>
+              j._id === job._id ? { ...j, ...formData, tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean) } : j
+            ),
+          }))
+        );
       }
     } catch (err) {
       console.error("Failed to move job application: ", err);
@@ -77,7 +84,12 @@ export default function JobApplicationCard({
       const result = await deleteJobApplication(job._id);
 
       if (!result.error) {
-        refreshBoard?.();
+        setColumns?.((prev) =>
+          prev.map((col) => ({
+            ...col,
+            jobApplications: col.jobApplications.filter((j) => j._id !== job._id),
+          }))
+        );
       }
     } catch (err) {
       console.error("Failed to delete job application: ", err);

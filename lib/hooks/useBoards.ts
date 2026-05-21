@@ -1,54 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Board, Column, JobApplication } from "../models/models.types";
 import { updateJobApplication } from "../actions/job-applications";
-import { createColumn as createColumnAction } from "../actions/columns";
 
 export function useBoard(initialBoard?: Board | null) {
   const [columns, setColumns] = useState<Column[]>(initialBoard?.columns || []);
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
-
-  async function refreshBoard() {
-    router.refresh();
-  }
-
-  async function addColumn(name: string) {
-    if (!board?._id) return { error: "No board selected" };
-
-    const maxOrder = columns.reduce((max, col) => Math.max(max, col.order), -1);
-    const newColumn: Column = {
-      _id: `temp-${Date.now()}`,
-      name,
-      boardId: board._id,
-      order: maxOrder + 1,
-      jobApplications: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    setColumns((prev) => [...prev, newColumn]);
-
-    try {
-      const result = await createColumnAction({
-        boardId: board._id,
-        name,
-      });
-
-      if (result.error) {
-        setColumns((prev) => prev.filter((col) => col._id !== newColumn._id));
-        return result;
-      }
-
-      return result;
-    } catch (err) {
-      setColumns((prev) => prev.filter((col) => col._id !== newColumn._id));
-      console.error("Error adding column:", err);
-      return { error: "Failed to add column" };
-    }
-  }
 
   async function moveJob(
     jobApplicationId: string,
@@ -68,7 +25,7 @@ export function useBoard(initialBoard?: Board | null) {
         const jobIndex = col.jobApplications.findIndex(
           (j) => j._id === jobApplicationId
         );
-        if (jobIndex !== -1 && jobIndex !== undefined) {
+        if (jobIndex !== -1) {
           jobToMove = col.jobApplications[jobIndex];
           oldColumnId = col._id;
           col.jobApplications = col.jobApplications.filter(
@@ -114,9 +71,9 @@ export function useBoard(initialBoard?: Board | null) {
         order: newOrder,
       });
     } catch (err) {
-      console.error("Error", err);
+      console.error("Error moving job:", err);
     }
   }
 
-  return { columns, error, moveJob, addColumn, refreshBoard };
+  return { columns, setColumns, moveJob };
 }

@@ -44,13 +44,13 @@ function DroppableColumn({
   config,
   boardId,
   sortedColumns,
-  refreshBoard,
+  setColumns,
 }: {
   column: Column;
   config: ColConfig;
   boardId: string;
   sortedColumns: Column[];
-  refreshBoard: () => void;
+  setColumns: React.Dispatch<React.SetStateAction<Column[]>>;
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
@@ -85,7 +85,7 @@ function DroppableColumn({
                 onClick={async () => {
                   if (!confirm(`Delete column "${column.name}"?`)) return;
                   await deleteColumn(column._id);
-                  refreshBoard();
+                  setColumns((prev) => prev.filter((c) => c._id !== column._id));
                 }}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
@@ -101,7 +101,11 @@ function DroppableColumn({
             onSubmit={async ({ name, color }) => {
               const result = await updateColumn(column._id, { name: name.trim(), color });
               if (result.error) throw new Error(result.error);
-              refreshBoard();
+              setColumns((prev) =>
+                prev.map((c) =>
+                  c._id === column._id ? { ...c, name: name.trim(), color } : c
+                )
+              );
             }}
           />
         </div>
@@ -113,16 +117,16 @@ function DroppableColumn({
       >
         <SortableContext items={sortedJobs.map((job) => job._id)} strategy={verticalListSortingStrategy}>
           {sortedJobs.map((job, key) => (
-            <SortableJobCard key={key} job={{ ...job, columnId: job.columnId || column._id }} columns={sortedColumns} refreshBoard={refreshBoard} />
+            <SortableJobCard key={key} job={{ ...job, columnId: job.columnId || column._id }} columns={sortedColumns} setColumns={setColumns} />
           ))}
         </SortableContext>
-        <CreateJobApplicationDialog columnId={column._id} boardId={boardId} onJobCreated={refreshBoard} />
+        <CreateJobApplicationDialog columnId={column._id} boardId={boardId} setColumns={setColumns} />
       </CardContent>
     </Card>
   );
 }
 
-function SortableJobCard({ job, columns, refreshBoard }: { job: JobApplication; columns: Column[]; refreshBoard?: () => void }) {
+function SortableJobCard({ job, columns, setColumns }: { job: JobApplication; columns: Column[]; setColumns: React.Dispatch<React.SetStateAction<Column[]>> }) {
   const { attributes, listeners, transform, transition, isDragging, setNodeRef } = useSortable({
     id: job._id,
     data: { type: "job", job },
@@ -135,14 +139,14 @@ function SortableJobCard({ job, columns, refreshBoard }: { job: JobApplication; 
   };
   return (
     <div ref={setNodeRef} style={style}>
-      <JobApplicationCard job={job} columns={columns} dragHandleProps={{ ...attributes, ...listeners }} refreshBoard={refreshBoard} />
+      <JobApplicationCard job={job} columns={columns} dragHandleProps={{ ...attributes, ...listeners }} setColumns={setColumns} />
     </div>
   );
 }
 
 export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { columns, moveJob, refreshBoard } = useBoard(board);
+  const { columns, moveJob, setColumns } = useBoard(board);
 
   const sortedColumns = columns?.sort((a, b) => a.order - b.order) || [];
 
@@ -241,10 +245,10 @@ export default function KanbanBoardClient({ board, userId }: KanbanBoardProps) {
           {sortedColumns.map((col, key) => {
             const config = getColumnConfig(key, col.color);
             return (
-              <DroppableColumn key={key} column={col} config={config} boardId={board._id} sortedColumns={sortedColumns} refreshBoard={refreshBoard} />
+              <DroppableColumn key={key} column={col} config={config} boardId={board._id} sortedColumns={sortedColumns} setColumns={setColumns} />
             );
           })}
-          {board && <CreateColumnDialog boardId={board._id} onColumnCreated={refreshBoard} />}
+          {board && <CreateColumnDialog boardId={board._id} setColumns={setColumns} />}
         </div>
       </div>
       <DragOverlay>
